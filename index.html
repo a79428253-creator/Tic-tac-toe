@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic Tac Toe Neon</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body{
+    margin:0;
+    background:#050514;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    color:white;
+}
+
+.hidden{ display:none; }
+
+/* Home Screen */
+#home{
+    text-align:center;
+}
+
+#home h1{
+    font-size:2.5rem;
+    margin-bottom:20px;
+}
+
+#startBtn{
+    padding:15px 40px;
+    font-size:1.2rem;
+    border:none;
+    border-radius:30px;
+    background:linear-gradient(90deg,#ff0066,#ff6600);
+    color:white;
+    cursor:pointer;
+}
+
+/* Game Container */
+#game{
+    width:95vw;
+    max-width:350px;
+    text-align:center;
+}
+
+.status{
+    margin-bottom:15px;
+    font-size:1.2rem;
+}
+
+.board{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+    background:#a000ff;
+    padding:10px;
+    border-radius:15px;
+}
+
+.cell{
+    aspect-ratio:1;
+    background:#1b0033;
+    border-radius:12px;
+    font-size:3rem;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    cursor:pointer;
+    box-shadow:0 0 15px #ff00ff;
+}
+
+.cell.o{ color:#ff3b3b; }
+.cell.x{ color:#3bbcff; }
+
+.cell.win{
+    box-shadow:0 0 25px 8px #00ff99;
+}
+
+.controls{
+    margin-top:15px;
+}
+
+.controls button{
+    padding:10px 20px;
+    border:none;
+    border-radius:20px;
+    background:#ff00aa;
+    color:white;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Home -->
+<div id="home">
+    <h1>Start Game</h1>
+    <button id="startBtn">▶ Start Game</button>
+</div>
+
+<!-- Game -->
+<div id="game" class="hidden">
+    <div class="status" id="status">Your Turn (O)</div>
+    <div class="board" id="board"></div>
+    <div class="controls">
+        <button onclick="resetGame()">Restart</button>
+    </div>
+</div>
+
+<script>
+const home = document.getElementById("home");
+const game = document.getElementById("game");
+const boardEl = document.getElementById("board");
+const statusEl = document.getElementById("status");
+
+let board = Array(9).fill("");
+let gameOver = false;
+
+document.getElementById("startBtn").onclick = ()=>{
+    home.classList.add("hidden");
+    game.classList.remove("hidden");
+    createBoard();
+};
+
+function createBoard(){
+    boardEl.innerHTML="";
+    board.fill("");
+    gameOver=false;
+    statusEl.textContent="Your Turn (O)";
+    for(let i=0;i<9;i++){
+        const cell=document.createElement("div");
+        cell.className="cell";
+        cell.onclick=()=>playerMove(i,cell);
+        boardEl.appendChild(cell);
+    }
+}
+
+function playerMove(i,cell){
+    if(board[i] || gameOver) return;
+    board[i]="O";
+    cell.textContent="O";
+    cell.classList.add("o");
+    checkResult("O");
+    if(!gameOver) setTimeout(aiMove,500);
+}
+
+function aiMove(){
+    let empty = board.map((v,i)=>v==""?i:null).filter(v=>v!=null);
+    if(empty.length==0) return;
+    let move = empty[Math.floor(Math.random()*empty.length)];
+    board[move]="X";
+    const cell = boardEl.children[move];
+    cell.textContent="X";
+    cell.classList.add("x");
+    checkResult("X");
+}
+
+function checkResult(player){
+    const winPatterns=[
+        [0,1,2],[3,4,5],[6,7,8],
+        [0,3,6],[1,4,7],[2,5,8],
+        [0,4,8],[2,4,6]
+    ];
+
+    for(let p of winPatterns){
+        if(p.every(i=>board[i]==player)){
+            p.forEach(i=>boardEl.children[i].classList.add("win"));
+            statusEl.textContent = player=="O" ? "You Win!" : "AI Wins!";
+            gameOver=true;
+            return;
+        }
+    }
+
+    if(board.every(c=>c!="")){
+        statusEl.textContent="Draw!";
+        gameOver=true;
+    }
+}
+
+function resetGame(){
+    createBoard();
+}
+</script>
+
+</body>
+</html>
